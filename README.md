@@ -1,8 +1,7 @@
-# AltarofFashionAR
-
 # Altar of Fashion AR
 
-A web-based augmented reality layer for **Altar of Fashion**, the Decentered Arts lookbook. Tap the NFC sticker on the printed lookbook, point your phone at a photo marked with a portal hint, and the look comes alive.
+
+A web-based augmented reality layer for **Altar of Fashion**, the Decentered Arts 2027 lookbook of 8 designers. Tap the NFC sticker on the printed lookbook, point your phone at a photo marked with a portal hint, and the look comes alive.
 
 No app needed. It runs in Safari (iPhone) and Chrome (Android).
 
