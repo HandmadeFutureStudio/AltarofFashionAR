@@ -1,0 +1,93 @@
+{
+  "designer": "d1-calixta",
+  "pageAspect": 1.2941,
+  "mindPhoto": "d1-calixta/triggers/d1-calixta-triggers-photo.mind",
+  "mindPage": "d1-calixta/triggers/d1-calixta-triggers-page.mind",
+  "targets": [
+    {
+      "name": "d1-calixta-trigger-p04",
+      "page": 4,
+      "look": "beaded",
+      "photoAspect": 1.3928,
+      "pageBox": {
+        "x": 0.525,
+        "y": 0.049,
+        "w": 0.417,
+        "h": 0.448
+      },
+      "video": "d1-calixta/portals/d1-calixta-portal-p04-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p05",
+      "page": 5,
+      "look": "runway-reveal",
+      "photoAspect": 1.2959,
+      "pageBox": {
+        "x": 0.001,
+        "y": 0.0,
+        "w": 0.999,
+        "h": 1.0
+      },
+      "video": "d1-calixta/portals/d1-calixta-portal-p05-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p06",
+      "page": 6,
+      "look": "light-blue",
+      "photoAspect": 1.5852,
+      "pageBox": {
+        "x": 0.059,
+        "y": 0.043,
+        "w": 0.468,
+        "h": 0.571
+      },
+      "video": "d1-calixta/portals/d1-calixta-portal-p06-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p07",
+      "page": 7,
+      "look": "blue-gold",
+      "photoAspect": 1.7981,
+      "pageBox": {
+        "x": 0.054,
+        "y": 0.427,
+        "w": 0.378,
+        "h": 0.522
+      },
+      "video": "d1-calixta/portals/d1-calixta-portal-p07-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p08",
+      "page": 8,
+      "look": "purple",
+      "photoAspect": 1.4286,
+      "pageBox": {
+        "x": 0.424,
+        "y": 0.046,
+        "w": 0.518,
+        "h": 0.571
+      },
+      "video": "d1-calixta/portals/d1-calixta-portal-p08-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p09",
+      "page": 9,
+      "look": "p09",
+      "photoAspect": 0.9366,
+      "pageBox": null,
+      "video": "d1-calixta/portals/d1-calixta-portal-p09-v01-sound.mov",
+      "videoHasSound": true,
+      "sound": null
+    }
+  ]
+}
