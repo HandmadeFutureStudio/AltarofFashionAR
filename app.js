@@ -7,6 +7,14 @@ import { MindARThree } from 'mindar-image-three';
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode') === 'page' ? 'page' : 'photo';
 const debug = params.has('debug');
+// Smoothing: 0 = MindAR default, 1 = light, 2 = medium (default here), 3 = strong. More = steadier but laggier.
+const SMOOTH = [
+  { filterMinCF: 0.001, filterBeta: 1000 },
+  { filterMinCF: 0.0005, filterBeta: 100 },
+  { filterMinCF: 0.0001, filterBeta: 10 },
+  { filterMinCF: 0.00001, filterBeta: 1 },
+];
+const smooth = Math.min(3, Math.max(0, parseInt(params.get('smooth') ?? '2', 10) || 0));
 
 const $ = id => document.getElementById(id);
 const hintEl = $('hint'), dbgEl = $('debug'), msgEl = $('msg');
@@ -72,10 +80,11 @@ async function start() {
     container: $('container'),
     imageTargetSrc: mode === 'page' ? cfg.mindPage : cfg.mindPhoto,
     maxTrack: 1,
+    ...SMOOTH[smooth],
     uiScanning: 'no',
     uiLoading: 'yes',
   });
-  log('MindAR created, loading ' + (mode === 'page' ? cfg.mindPage : cfg.mindPhoto));
+  log('smoothing ' + smooth + ' · MindAR created, loading ' + (mode === 'page' ? cfg.mindPage : cfg.mindPhoto));
   const { renderer, scene, camera } = mindar;
   const portals = targets.map((t, i) => buildPortal(mindar, t, i));
 
@@ -133,26 +142,29 @@ function buildPortal(mindar, t, i) {
     mat = new THREE.ShaderMaterial({
       transparent: true,
       depthTest: false,
-      uniforms: { map: { value: tex }, progress: { value: 0 }, aspect: { value: 1.78 } },
+      uniforms: { map: { value: tex }, progress: { value: 0 }, aspect: { value: f.h / f.w }, uvScale: { value: new THREE.Vector2(1, 1) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `
-        uniform sampler2D map; uniform float progress; uniform float aspect; varying vec2 vUv;
+        uniform sampler2D map; uniform float progress; uniform float aspect; uniform vec2 uvScale; varying vec2 vUv;
         void main(){
           vec2 p = vUv - 0.5; p.y *= aspect;
           float r = length(p);
           float edge = progress * 0.5 * sqrt(1.0 + aspect * aspect) + 0.001;
           float a = 1.0 - smoothstep(edge - 0.015, edge, r);
           float rim = (1.0 - progress) * smoothstep(edge - 0.04, edge - 0.015, r) * a;
-          vec3 c = texture2D(map, vUv).rgb;
+          vec3 c = texture2D(map, 0.5 + (vUv - 0.5) * uvScale).rgb;
           gl_FragColor = vec4(mix(c, vec3(1.0), rim * 0.8), a);
         }`,
     });
     plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     plane.position.z = 0.001;
+    // Fill the photo's frame exactly (like CSS object-fit: cover). Trimmed on screen only; the file is untouched.
     const fit = () => {
-      const ar = v.videoHeight && v.videoWidth ? v.videoHeight / v.videoWidth : 16 / 9;
-      plane.scale.set(f.w, f.w * ar, 1);
-      mat.uniforms.aspect.value = ar;
+      const va = v.videoHeight && v.videoWidth ? v.videoHeight / v.videoWidth : 16 / 9;
+      const fa = f.h / f.w;
+      plane.scale.set(f.w, f.h, 1);
+      if (va > fa) mat.uniforms.uvScale.value.set(1, fa / va);
+      else mat.uniforms.uvScale.value.set(va / fa, 1);
     };
     fit();
     v.addEventListener('loadedmetadata', fit);
