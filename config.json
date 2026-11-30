@@ -1,0 +1,379 @@
+{
+  "project": "Altar of Fashion AR",
+  "mindPhoto": "altar-of-fashion-triggers-photo.mind",
+  "mindPage": null,
+  "pageAspect": 1.2941,
+  "note": "targets are in .mind order (compiler order); video null = recognized, no portal yet",
+  "targets": [
+    {
+      "name": "d8-paris-trigger-p50",
+      "designer": "d8-paris",
+      "page": 50,
+      "look": "p50",
+      "photoAspect": 1.4021,
+      "video": "d8-paris-portal-p50-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d8-paris-trigger-p49",
+      "designer": "d8-paris",
+      "page": 49,
+      "look": "p49",
+      "photoAspect": 1.3094,
+      "video": "d8-paris-portal-p49-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d8-paris-trigger-p48",
+      "designer": "d8-paris",
+      "page": 48,
+      "look": "p48",
+      "photoAspect": 1.4286,
+      "video": "d8-paris-portal-p48-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d8-paris-trigger-p47",
+      "designer": "d8-paris",
+      "page": 47,
+      "look": "runway-reveal",
+      "photoAspect": 1.2881,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d7-terris-trigger-p44",
+      "designer": "d7-terris",
+      "page": 44,
+      "look": "p44",
+      "photoAspect": 1.5703,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d7-terris-trigger-p43",
+      "designer": "d7-terris",
+      "page": 43,
+      "look": "p43",
+      "photoAspect": 1.4365,
+      "video": "d7-terris-portal-p43-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d7-terris-trigger-p42",
+      "designer": "d7-terris",
+      "page": 42,
+      "look": "p42",
+      "photoAspect": 1.6016,
+      "video": "d7-terris-portal-p42-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d7-terris-trigger-p41",
+      "designer": "d7-terris",
+      "page": 41,
+      "look": "runway-reveal",
+      "photoAspect": 1.302,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d6-justin-trigger-p38",
+      "designer": "d6-justin",
+      "page": 38,
+      "look": "p38",
+      "photoAspect": 1.2923,
+      "video": "d6-justin-portal-p38-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d6-justin-trigger-p37",
+      "designer": "d6-justin",
+      "page": 37,
+      "look": "p37",
+      "photoAspect": 1.2908,
+      "video": "d6-justin-portal-p37-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d6-justin-trigger-p36",
+      "designer": "d6-justin",
+      "page": 36,
+      "look": "p36",
+      "photoAspect": 1.4149,
+      "video": "d6-justin-portal-p36-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d6-justin-trigger-p35",
+      "designer": "d6-justin",
+      "page": 35,
+      "look": "runway-reveal",
+      "photoAspect": 1.2894,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p32-topright",
+      "designer": "d5-dav1",
+      "page": 32,
+      "look": "p32-topright",
+      "photoAspect": 1.4484,
+      "video": "d5-dav1-portal-p32-topright-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p32-bottomleft",
+      "designer": "d5-dav1",
+      "page": 32,
+      "look": "p32-bottomleft",
+      "photoAspect": 1.9286,
+      "video": "d5-dav1-portal-p32-bottomleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p31",
+      "designer": "d5-dav1",
+      "page": 31,
+      "look": "p31",
+      "photoAspect": 1.4509,
+      "video": "d5-dav1-portal-p31-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p30-topright",
+      "designer": "d5-dav1",
+      "page": 30,
+      "look": "p30-topright",
+      "photoAspect": 1.5513,
+      "video": "d5-dav1-portal-p30-topright-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p30-bottomleft",
+      "designer": "d5-dav1",
+      "page": 30,
+      "look": "p30-bottomleft",
+      "photoAspect": 2.0429,
+      "video": "d5-dav1-portal-p30-bottomleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d5-dav1-trigger-p29",
+      "designer": "d5-dav1",
+      "page": 29,
+      "look": "runway-reveal",
+      "photoAspect": 1.2518,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d4-juliane-trigger-p26-topleft",
+      "designer": "d4-juliane",
+      "page": 26,
+      "look": "p26-topleft",
+      "photoAspect": 1.2683,
+      "video": "d4-juliane-portal-p26-topleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d4-juliane-trigger-p26-bottomleft",
+      "designer": "d4-juliane",
+      "page": 26,
+      "look": "p26-bottomleft",
+      "photoAspect": 1.8098,
+      "video": "d4-juliane-portal-p26-bottomleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d4-juliane-trigger-p25",
+      "designer": "d4-juliane",
+      "page": 25,
+      "look": "p25",
+      "photoAspect": 1.5929,
+      "video": "d4-juliane-portal-p25-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d4-juliane-trigger-p24",
+      "designer": "d4-juliane",
+      "page": 24,
+      "look": "p24",
+      "photoAspect": 1.5385,
+      "video": "d4-juliane-portal-p24-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d3-zoe-trigger-p20",
+      "designer": "d3-zoe",
+      "page": 20,
+      "look": "p20",
+      "photoAspect": 1.4301,
+      "video": "d3-zoe-portal-p20-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d3-zoe-trigger-p19-topright",
+      "designer": "d3-zoe",
+      "page": 19,
+      "look": "p19-topright",
+      "photoAspect": 1.4599,
+      "video": "d3-zoe-portal-p19-topright-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d3-zoe-trigger-p19-bottomleft",
+      "designer": "d3-zoe",
+      "page": 19,
+      "look": "p19-bottomleft",
+      "photoAspect": 1.7941,
+      "video": "d3-zoe-portal-p19-bottomleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d3-zoe-trigger-p18",
+      "designer": "d3-zoe",
+      "page": 18,
+      "look": "p18",
+      "photoAspect": 1.608,
+      "video": "d3-zoe-portal-p18-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d3-zoe-trigger-p17",
+      "designer": "d3-zoe",
+      "page": 17,
+      "look": "runway-reveal",
+      "photoAspect": 1.2881,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d2-annmarie-trigger-p14",
+      "designer": "d2-annmarie",
+      "page": 14,
+      "look": "p14",
+      "photoAspect": 1.4134,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d2-annmarie-trigger-p13",
+      "designer": "d2-annmarie",
+      "page": 13,
+      "look": "p13",
+      "photoAspect": 1.4321,
+      "video": "d2-annmarie-portal-p13-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d2-annmarie-trigger-p12",
+      "designer": "d2-annmarie",
+      "page": 12,
+      "look": "p12",
+      "photoAspect": 1.3094,
+      "video": "d2-annmarie-portal-p12-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d2-annmarie-trigger-p11",
+      "designer": "d2-annmarie",
+      "page": 11,
+      "look": "runway-reveal",
+      "photoAspect": 1.2917,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p08",
+      "designer": "d1-calixta",
+      "page": 8,
+      "look": "p08",
+      "photoAspect": 1.4286,
+      "video": "d1-calixta-portal-p08-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p07-topright",
+      "designer": "d1-calixta",
+      "page": 7,
+      "look": "p07-topright",
+      "photoAspect": 1.4425,
+      "video": "d1-calixta-portal-p07-topright-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p07-bottomleft",
+      "designer": "d1-calixta",
+      "page": 7,
+      "look": "p07-bottomleft",
+      "photoAspect": 1.7981,
+      "video": "d1-calixta-portal-p07-bottomleft-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p06",
+      "designer": "d1-calixta",
+      "page": 6,
+      "look": "p06",
+      "photoAspect": 1.5852,
+      "video": "d1-calixta-portal-p06-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d1-calixta-trigger-p05",
+      "designer": "d1-calixta",
+      "page": 5,
+      "look": "runway-reveal",
+      "photoAspect": 1.2959,
+      "video": "d1-calixta-portal-p05-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    },
+    {
+      "name": "d0-cover-trigger-back",
+      "designer": "d0-cover",
+      "page": "back",
+      "look": "back",
+      "photoAspect": 1.2844,
+      "video": "d0-cover-portal-back-v01-mute.mp4",
+      "videoHasSound": false,
+      "sound": null
+    }
+  ]
+}
