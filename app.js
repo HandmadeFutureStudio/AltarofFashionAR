@@ -1,0 +1,260 @@
+// Altar of Fashion AR — test page
+// Modes: ?mode=photo (default, the photo is the trigger) or ?mode=page (the whole page is the trigger)
+// Add &debug to see which trigger is found.
+import * as THREE from 'three';
+import { MindARThree } from 'mindar-image-three';
+
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') === 'page' ? 'page' : 'photo';
+const debug = params.has('debug');
+// Smoothing: 0 = MindAR default, 1 = light, 2 = medium (default here), 3 = strong. More = steadier but laggier.
+const SMOOTH = [
+  { filterMinCF: 0.001, filterBeta: 1000 },
+  { filterMinCF: 0.0005, filterBeta: 100 },
+  { filterMinCF: 0.0001, filterBeta: 10 },
+  { filterMinCF: 0.00001, filterBeta: 1 },
+];
+const smooth = Math.min(3, Math.max(0, parseInt(params.get('smooth') ?? '2', 10) || 0));
+
+const $ = id => document.getElementById(id);
+const hintEl = $('hint'), dbgEl = $('debug'), msgEl = $('msg');
+if (debug) dbgEl.style.display = 'block';
+const steps = [];
+const log = t => { if (!debug) return; steps.push(`${((performance.now())/1000).toFixed(1)}s ${t}`); dbgEl.textContent = `${mode}\n` + steps.slice(-8).join('\n'); };
+if (debug) {
+  dbgEl.style.whiteSpace = 'pre-wrap';
+  window.addEventListener('error', e => log('ERROR ' + (e.message || e.type) + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')));
+  window.addEventListener('unhandledrejection', e => log('REJECT ' + (e.reason && (e.reason.message || e.reason.name) || e.reason)));
+  log('script loaded · ' + navigator.userAgent.replace(/^.*?\(/, '(').slice(0, 70));
+}
+const showMsg = t => { msgEl.textContent = t; msgEl.style.display = 'flex'; };
+
+const cfg = await (await fetch('config.json')).json();
+log('config loaded: ' + cfg.targets.length + ' targets');
+const targets = cfg.targets;
+
+// Start downloading the triggers file right away, while the visitor reads the welcome screen.
+const mindUrl = mode === 'page' ? cfg.mindPage : cfg.mindPhoto;
+let mindProgress = 0; // 0 → 1
+const mindBlobUrl = (async () => {
+  const r = await fetch(mindUrl);
+  if (!r.ok) throw new Error('triggers file ' + r.status);
+  const total = +r.headers.get('content-length') || 0;
+  if (!r.body || !total) { const b = await r.blob(); mindProgress = 1; return URL.createObjectURL(b); }
+  const reader = r.body.getReader(), chunks = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    mindProgress = Math.min(1, got / total);
+  }
+  mindProgress = 1;
+  log('triggers downloaded');
+  return URL.createObjectURL(new Blob(chunks));
+})();
+mindBlobUrl.catch(() => {});
+
+// The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 0.6 s.
+const DESIGNERS = ['Paris Choy', 'Terris Ricks', 'Justin Morales', 'Dav1 Task', 'Juliane Roberts-Hansen', 'Zoë Strange', 'Annmarie Bustamante', 'Calixta Lehman'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function countdown(started) {
+  let isStarted = false, failed = false;
+  started.then(() => { isStarted = true; }, () => { failed = true; });
+  const cd = $('countdown'), num = $('cdNum'), name = $('cdName'), lights = [...$('cdLights').children];
+  cd.classList.add('show');
+  const progress = () => 0.85 * mindProgress + (isStarted ? 0.15 : 0);
+  for (let n = 8; n >= 1; n--) {
+    const i = 8 - n;
+    num.textContent = n; name.textContent = DESIGNERS[i];
+    for (const el of [num, name]) { el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }
+    lights[i].classList.add('on');
+    await sleep(600);
+    const need = n === 1 ? 1 : (i + 1) / 8;
+    if (progress() < need) num.classList.add('hold');
+    while (progress() < need && !failed) await sleep(100);
+    num.classList.remove('hold');
+    if (failed) { cd.remove(); return; }
+  }
+  num.classList.add('word'); num.textContent = 'Lights up'; name.textContent = '';
+  await sleep(900);
+  cd.classList.add('out');
+  await sleep(750);
+  cd.remove();
+}
+
+// One hidden video element per portal (and an optional separate sound file).
+const videos = targets.map(t => {
+  if (!t.video) return null;
+  const v = document.createElement('video');
+  v.className = 'src';
+  v.src = t.video;
+  v.loop = true;
+  v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  v.setAttribute('webkit-playsinline', '');
+  v.muted = !t.videoHasSound;
+  // Load each video only when its photo is found, so opening the page doesn't download every portal.
+  v.preload = t.videoHasSound ? 'auto' : 'none';
+  document.body.appendChild(v);
+  return v;
+});
+const sounds = targets.map(t => {
+  if (!t.sound) return null;
+  const a = new Audio(t.sound);
+  a.loop = true;
+  a.preload = 'auto';
+  return a;
+});
+
+// The Begin tap unlocks the camera and the sound for the whole visit.
+$('beginBtn').addEventListener('click', () => {
+  for (const m of [...videos, ...sounds]) {
+    if (!m || (m.tagName === 'VIDEO' && m.muted)) continue; // muted videos need no unlock
+    const p = m.play();
+    if (p) p.then(() => m.pause()).catch(() => {});
+  }
+  $('begin').remove();
+  log('Begin tapped');
+  const watchdog = setTimeout(() => log('still waiting after 20 s'), 20000);
+  const started = start();
+  countdown(started);
+  started.then(() => clearTimeout(watchdog)).catch(err => {
+    console.error(err);
+    log('START FAILED: ' + (err && (err.name + ' ' + err.message)));
+    showMsg('The camera could not start. Please allow camera access and open this page in Safari or Chrome.');
+  });
+}, { once: true });
+
+const ease = t => 1 - Math.pow(1 - t, 3);
+
+async function start() {
+  const mindar = new MindARThree({
+    container: $('container'),
+    imageTargetSrc: await mindBlobUrl,
+    maxTrack: 1,
+    ...SMOOTH[smooth],
+    uiScanning: 'no',
+    uiLoading: 'no', // our own countdown covers the loading
+  });
+  log('smoothing ' + smooth + ' · MindAR created, loading ' + (mode === 'page' ? cfg.mindPage : cfg.mindPhoto));
+  const { renderer, scene, camera } = mindar;
+  const portals = targets.map((t, i) => buildPortal(mindar, t, i));
+
+  log('starting camera + loading triggers');
+  await mindar.start();
+  log('camera running, triggers loaded');
+  hintEl.style.opacity = 1;
+  log('looking');
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = clock.getDelta();
+    portals.forEach(p => p && p.update(dt));
+    renderer.render(scene, camera);
+  });
+}
+
+// Where the photo sits inside the anchor. MindAR's anchor is 1 unit wide (the trigger's width),
+// centred on the trigger, y up.
+function photoFrame(t) {
+  if (mode === 'photo' || !t.pageBox) return { cx: 0, cy: 0, w: 1, h: t.photoAspect };
+  const b = t.pageBox, A = cfg.pageAspect;
+  return { cx: b.x + b.w / 2 - 0.5, cy: (0.5 - (b.y + b.h / 2)) * A, w: b.w, h: b.h * A };
+}
+
+function buildPortal(mindar, t, i) {
+  const anchor = mindar.addAnchor(i);
+  const f = photoFrame(t);
+  const root = new THREE.Group();
+  root.position.set(f.cx, f.cy, 0);
+  anchor.group.add(root);
+
+  // Portal hint: four brackets that snap onto the photo's corners.
+  const bracketMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false });
+  const L = 0.14 * f.w, T = 0.012 * f.w;
+  const brackets = [];
+  for (const [sx, sy] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const g = new THREE.Group();
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(L, T), bracketMat);
+    a.position.set(-sx * L / 2, 0, 0);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(T, L), bracketMat);
+    b.position.set(0, -sy * L / 2, 0);
+    g.add(a, b);
+    g.userData.home = new THREE.Vector3(sx * (f.w / 2 + 0.02 * f.w), sy * (f.h / 2 + 0.02 * f.w), 0.002);
+    g.userData.dir = new THREE.Vector3(sx, sy, 0);
+    root.add(g);
+    brackets.push(g);
+  }
+
+  // The video portal: fits the photo's width, centred on it, opening like an iris.
+  const v = videos[i];
+  let mat = null, plane = null;
+  if (v) {
+    const tex = new THREE.VideoTexture(v);
+    mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      uniforms: { map: { value: tex }, progress: { value: 0 }, aspect: { value: f.h / f.w }, uvScale: { value: new THREE.Vector2(1, 1) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `
+        uniform sampler2D map; uniform float progress; uniform float aspect; uniform vec2 uvScale; varying vec2 vUv;
+        void main(){
+          vec2 p = vUv - 0.5; p.y *= aspect;
+          float r = length(p);
+          float edge = progress * 0.5 * sqrt(1.0 + aspect * aspect) + 0.001;
+          float a = 1.0 - smoothstep(edge - 0.015, edge, r);
+          float rim = (1.0 - progress) * smoothstep(edge - 0.04, edge - 0.015, r) * a;
+          vec3 c = texture2D(map, 0.5 + (vUv - 0.5) * uvScale).rgb;
+          gl_FragColor = vec4(mix(c, vec3(1.0), rim * 0.8), a);
+        }`,
+    });
+    plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    plane.position.z = 0.001;
+    // Fill the photo's frame exactly (like CSS object-fit: cover). Trimmed on screen only; the file is untouched.
+    const fit = () => {
+      const va = v.videoHeight && v.videoWidth ? v.videoHeight / v.videoWidth : 16 / 9;
+      const fa = f.h / f.w;
+      plane.scale.set(f.w, f.h, 1);
+      if (va > fa) mat.uniforms.uvScale.value.set(1, fa / va);
+      else mat.uniforms.uvScale.value.set(va / fa, 1);
+    };
+    fit();
+    v.addEventListener('loadedmetadata', fit);
+    root.add(plane);
+  }
+
+  let state = 'closed', time = 0;
+  anchor.onTargetFound = () => {
+    state = 'opening'; time = 0;
+    hintEl.style.opacity = 0;
+    log(`found ${t.name}`);
+    if (v) { v.play().catch(() => {}); }
+    if (sounds[i]) sounds[i].play().catch(() => {});
+  };
+  anchor.onTargetLost = () => {
+    state = 'closed'; time = 0;
+    if (mat) mat.uniforms.progress.value = 0;
+    bracketMat.opacity = 0;
+    if (v) v.pause();
+    if (sounds[i]) sounds[i].pause();
+    hintEl.style.opacity = 1;
+    log('looking');
+  };
+
+  return {
+    update(dt) {
+      if (state !== 'opening' && state !== 'open') return;
+      time += dt;
+      // 0 – 0.35 s: brackets fly in from outside and snap to the corners.
+      const s = ease(Math.min(time / 0.35, 1));
+      bracketMat.opacity = s;
+      for (const g of brackets) {
+        g.position.copy(g.userData.home).addScaledVector(g.userData.dir, (1 - s) * 0.25 * f.w);
+      }
+      // 0.3 – 1.2 s: the portal opens from the centre.
+      if (mat) mat.uniforms.progress.value = ease(Math.min(Math.max((time - 0.3) / 0.9, 0), 1));
+      if (time > 1.2) state = 'open';
+    },
+  };
+}
