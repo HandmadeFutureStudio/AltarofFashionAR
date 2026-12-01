@@ -51,7 +51,7 @@
       "page": 44,
       "look": "p44",
       "photoAspect": 1.5703,
-      "video": null,
+      "video": "d7-terris-portal-p44-v01-mute.mp4",
       "videoHasSound": false,
       "sound": null
     },
@@ -201,7 +201,7 @@
       "page": 26,
       "look": "p26-bottomleft",
       "photoAspect": 1.8098,
-      "video": "d4-juliane-portal-p26-bottomleft-v01-mute.mp4",
+      "video": "d4-juliane-portal-p26-bottomleft-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null
     },
@@ -211,7 +211,7 @@
       "page": 25,
       "look": "p25",
       "photoAspect": 1.5929,
-      "video": "d4-juliane-portal-p25-v01-mute.mp4",
+      "video": "d4-juliane-portal-p25-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null
     },
@@ -221,7 +221,7 @@
       "page": 24,
       "look": "p24",
       "photoAspect": 1.5385,
-      "video": "d4-juliane-portal-p24-v01-mute.mp4",
+      "video": "d4-juliane-portal-p24-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null
     },
