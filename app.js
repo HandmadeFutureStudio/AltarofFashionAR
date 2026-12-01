@@ -108,7 +108,7 @@ const sounds = targets.map(t => {
 });
 
 // The Begin tap unlocks the camera and the sound for the whole visit.
-$('beginBtn').addEventListener('click', () => {
+$('beginBtn').addEventListener('click', async () => {
   for (const m of [...videos, ...sounds]) {
     if (!m || (m.tagName === 'VIDEO' && m.muted)) continue; // muted videos need no unlock
     const p = m.play();
@@ -116,6 +116,16 @@ $('beginBtn').addEventListener('click', () => {
   }
   $('begin').remove();
   log('Begin tapped');
+  // Ask for the camera first, so the permission pop-up comes before the countdown, not on top of it.
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    s.getTracks().forEach(t => t.stop());
+    log('camera allowed');
+  } catch (err) {
+    log('CAMERA DENIED: ' + (err && (err.name + ' ' + err.message)));
+    showMsg('The camera could not start. Please allow camera access and open this page in Safari or Chrome.');
+    return;
+  }
   const watchdog = setTimeout(() => log('still waiting after 20 s'), 20000);
   const started = start();
   countdown(started);
