@@ -55,7 +55,7 @@ const mindBlobUrl = (async () => {
 })();
 mindBlobUrl.catch(() => {});
 
-// The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 0.6 s.
+// The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 1.1 s (the first 1.6 s).
 const DESIGNERS = ['Paris Choy', 'Terris Ricks', 'Justin Morales', 'Dav1 Task', 'Juliane Roberts-Hansen', 'Zoë Strange', 'Annmarie Bustamante', 'Calixta Lehman'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function countdown(started) {
@@ -69,7 +69,7 @@ async function countdown(started) {
     num.textContent = n; name.textContent = DESIGNERS[i];
     for (const el of [num, name]) { el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }
     lights[i].classList.add('on');
-    await sleep(600);
+    await sleep(n === 8 ? 1600 : 1100); // the first name lingers so no designer is missed
     const need = n === 1 ? 1 : (i + 1) / 8;
     if (progress() < need) num.classList.add('hold');
     while (progress() < need && !failed) await sleep(100);
@@ -77,7 +77,7 @@ async function countdown(started) {
     if (failed) { cd.remove(); return; }
   }
   num.classList.add('word'); num.textContent = 'Lights up'; name.textContent = '';
-  await sleep(900);
+  await sleep(1500);
   cd.classList.add('out');
   await sleep(750);
   cd.remove();
