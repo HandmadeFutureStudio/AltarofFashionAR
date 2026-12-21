@@ -58,11 +58,26 @@ mindBlobUrl.catch(() => {});
 // The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 1.1 s (the first 1.6 s).
 const DESIGNERS = ['Paris Choy', 'Terris Ricks', 'Justin Morales', 'Dav1 Task', 'Juliane Roberts-Hansen', 'Zoë Strange', 'Annmarie Bustamante', 'Calixta Lehman'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function cameraLive() {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; obs.disconnect(); setTimeout(resolve, 250); } };
+    const watch = v => { if (v.readyState >= 2 && !v.paused) finish(); else v.addEventListener('playing', finish, { once: true }); };
+    const obs = new MutationObserver(() => $('container').querySelectorAll('video').forEach(watch));
+    obs.observe($('container'), { childList: true, subtree: true });
+    $('container').querySelectorAll('video').forEach(watch);
+    setTimeout(finish, 15000); // never wait forever
+  });
+}
 async function countdown(started) {
   let isStarted = false, failed = false;
   started.then(() => { isStarted = true; }, () => { failed = true; });
   const cd = $('countdown'), num = $('cdNum'), name = $('cdName'), lights = [...$('cdLights').children];
   cd.classList.add('show');
+  // Hold on "Loading 8 designers" until the camera is actually live, so no pop-up covers the first name.
+  num.textContent = ''; name.textContent = '';
+  await cameraLive();
+  log('camera live, countdown begins');
   const progress = () => 0.85 * mindProgress + (isStarted ? 0.15 : 0);
   for (let n = 8; n >= 1; n--) {
     const i = 8 - n;
@@ -225,9 +240,17 @@ function buildPortal(mindar, t, i) {
     const fit = () => {
       const va = v.videoHeight && v.videoWidth ? v.videoHeight / v.videoWidth : 16 / 9;
       const fa = f.h / f.w;
-      plane.scale.set(f.w, f.h, 1);
-      if (va > fa) mat.uniforms.uvScale.value.set(1, fa / va);
-      else mat.uniforms.uvScale.value.set(va / fa, 1);
+      if (t.fit === 'contain') {
+        // Whole video inside the photo (runway reels): no trimming, the photo shows around it.
+        const w = va > fa ? f.h / va : f.w, h = va > fa ? f.h : f.w * va;
+        plane.scale.set(w, h, 1);
+        mat.uniforms.uvScale.value.set(1, 1);
+        mat.uniforms.aspect.value = h / w;
+      } else {
+        plane.scale.set(f.w, f.h, 1);
+        if (va > fa) mat.uniforms.uvScale.value.set(1, fa / va);
+        else mat.uniforms.uvScale.value.set(va / fa, 1);
+      }
     };
     fit();
     v.addEventListener('loadedmetadata', fit);

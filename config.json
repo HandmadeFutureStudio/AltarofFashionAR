@@ -41,9 +41,10 @@
       "page": 47,
       "look": "runway-reveal",
       "photoAspect": 1.2881,
-      "video": null,
+      "video": "d8-paris-portal-p47-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d7-terris-trigger-p44",
@@ -81,9 +82,10 @@
       "page": 41,
       "look": "runway-reveal",
       "photoAspect": 1.302,
-      "video": null,
+      "video": "d7-terris-portal-p41-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d6-justin-trigger-p38",
@@ -121,9 +123,10 @@
       "page": 35,
       "look": "runway-reveal",
       "photoAspect": 1.2894,
-      "video": null,
+      "video": "d6-justin-portal-p35-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d5-dav1-trigger-p32-topright",
@@ -181,9 +184,10 @@
       "page": 29,
       "look": "runway-reveal",
       "photoAspect": 1.2518,
-      "video": null,
+      "video": "d5-dav1-portal-p29-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d4-juliane-trigger-p26-topleft",
@@ -271,9 +275,10 @@
       "page": 17,
       "look": "runway-reveal",
       "photoAspect": 1.2881,
-      "video": null,
+      "video": "d3-zoe-portal-p17-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d2-annmarie-trigger-p14",
@@ -311,9 +316,10 @@
       "page": 11,
       "look": "runway-reveal",
       "photoAspect": 1.2917,
-      "video": null,
+      "video": "d2-annmarie-portal-p11-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d1-calixta-trigger-p08",
