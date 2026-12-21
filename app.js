@@ -76,8 +76,8 @@ async function countdown(started) {
   cd.classList.add('show');
   // Hold on "Loading 8 designers" until the camera is actually live, so no pop-up covers the first name.
   num.textContent = ''; name.textContent = '';
-  await cameraLive();
-  log('camera live, countdown begins');
+  // Camera permission is already granted before this runs, so the countdown plays while the triggers download.
+  log('countdown begins');
   const progress = () => 0.85 * mindProgress + (isStarted ? 0.15 : 0);
   for (let n = 8; n >= 1; n--) {
     const i = 8 - n;
