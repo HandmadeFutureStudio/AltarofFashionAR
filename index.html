@@ -26,6 +26,9 @@
     padding: 32px; text-align: center; background: #0b0b0b; line-height: 1.5; }
   #debug { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 12; display: none; font: 11px monospace; white-space: pre-wrap;
     background: rgba(0,0,0,.55); padding: 4px 6px; border-radius: 4px; }
+  .moon { height: 1.25em; width: auto; vertical-align: -0.28em; }
+  #hint .pill { display: inline-block; font-size: 19px; background: rgba(0,0,0,.5); padding: 8px 18px; border-radius: 999px; text-shadow: none; }
+  .moon.big { height: 2.2em; vertical-align: -0.75em; margin-left: 2px; }
   video.src { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   /* Countdown: "Loading 8 designers", 8 → 1 with each designer's name, runway lights filling in */
   #countdown { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -58,7 +61,7 @@
   <div id="begin">
     <!-- Decentered Arts logo goes here: <img id="logo" src="decentered-arts-logo.png" alt="Decentered Arts"> -->
     <h1>Welcome to Altar of Fashion AR</h1>
-    <p>Point your camera and watch the looks come alive.</p>
+    <p>Point phone camera at any photo with a crescent moon sticker <img class="moon" src="portal-hint-moon.png" alt="crescent moon with sparkles"></p>
     <button id="beginBtn">Begin</button>
     <div id="credit">AR experience by Handmade Future Studio</div>
   </div>
@@ -68,7 +71,7 @@
     <div id="cdName"></div>
     <div id="cdLights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   </div>
-  <div id="hint" style="opacity:0">Find a photo with a portal hint</div>
+  <div id="hint" style="opacity:0"><span class="pill">Find a photo with <img class="moon big" src="portal-hint-moon.png" alt="crescent moon with sparkles"></span></div>
   <div id="msg"></div>
   <div id="debug"></div>
   <script type="module" src="app.js"></script>
