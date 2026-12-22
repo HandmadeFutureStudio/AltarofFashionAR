@@ -55,7 +55,7 @@ const mindBlobUrl = (async () => {
 })();
 mindBlobUrl.catch(() => {});
 
-// The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 1.1 s (the first 1.6 s).
+// The countdown: 8 → 1, one beat per designer. Paced loosely to the real loading; each beat lasts at least 1.1 s (the first 2.2 s).
 const DESIGNERS = ['Paris Choy', 'Terris Ricks', 'Justin Morales', 'Dav1 Task', 'Juliane Roberts-Hansen', 'Zoë Strange', 'Annmarie Bustamante', 'Calixta Lehman'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function cameraLive() {
@@ -84,7 +84,7 @@ async function countdown(started) {
     num.textContent = n; name.textContent = DESIGNERS[i];
     for (const el of [num, name]) { el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }
     lights[i].classList.add('on');
-    await sleep(n === 8 ? 1600 : 1100); // the first name lingers so no designer is missed
+    await sleep(n === 8 ? 2200 : 1100); // the first name lingers so no designer is missed
     const need = n === 1 ? 1 : (i + 1) / 8;
     if (progress() < need) num.classList.add('hold');
     while (progress() < need && !failed) await sleep(100);
@@ -158,6 +158,7 @@ async function start() {
     container: $('container'),
     imageTargetSrc: await mindBlobUrl,
     maxTrack: 1,
+    missTolerance: 2, // let go of a photo after ~2 missed camera frames (default 5), so page turns drop the portal quickly
     ...SMOOTH[smooth],
     uiScanning: 'no',
     uiLoading: 'no', // our own countdown covers the loading
@@ -193,7 +194,27 @@ function buildPortal(mindar, t, i) {
   const f = photoFrame(t);
   const root = new THREE.Group();
   root.position.set(f.cx, f.cy, 0);
-  anchor.group.add(root);
+  // The portal lives in its own holder that follows the anchor with extra smoothing on rotation,
+  // and ignores sudden tilt jumps (curved pages near the spine).
+  const holder = new THREE.Group();
+  holder.matrixAutoUpdate = false;
+  holder.visible = false;
+  mindar.scene.add(holder);
+  holder.add(root);
+  const tp = new THREE.Vector3(), tq = new THREE.Quaternion(), ts = new THREE.Vector3();
+  const sp = new THREE.Vector3(), sq = new THREE.Quaternion();
+  let synced = false, jumps = 0;
+  const follow = () => {
+    if (!anchor.group.visible) { holder.visible = false; synced = false; return; }
+    anchor.group.matrix.decompose(tp, tq, ts);
+    if (!synced) { sp.copy(tp); sq.copy(tq); synced = true; jumps = 0; }
+    else {
+      if (sq.angleTo(tq) > 0.6 && jumps < 3) { jumps++; }        // a sudden >35° tilt: wait to see if it's real
+      else { jumps = 0; sq.slerp(tq, 0.3); sp.lerp(tp, 0.6); }   // rotation smoothed more than position
+    }
+    holder.matrix.compose(sp, sq, ts);
+    holder.visible = true;
+  };
 
   // Portal hint: four brackets that snap onto the photo's corners.
   const bracketMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false });
@@ -257,16 +278,16 @@ function buildPortal(mindar, t, i) {
     root.add(plane);
   }
 
-  let state = 'closed', time = 0;
+  let state = 'closed', time = 0, irisT = 0;
   anchor.onTargetFound = () => {
-    state = 'opening'; time = 0;
+    state = 'opening'; time = 0; irisT = 0;
     hintEl.style.opacity = 0;
     log(`found ${t.name}`);
     if (v) { v.play().catch(() => {}); }
     if (sounds[i]) sounds[i].play().catch(() => {});
   };
   anchor.onTargetLost = () => {
-    state = 'closed'; time = 0;
+    state = 'closed'; time = 0; irisT = 0;
     if (mat) mat.uniforms.progress.value = 0;
     bracketMat.opacity = 0;
     if (v) v.pause();
@@ -277,6 +298,7 @@ function buildPortal(mindar, t, i) {
 
   return {
     update(dt) {
+      follow();
       if (state !== 'opening' && state !== 'open') return;
       time += dt;
       // 0 – 0.35 s: brackets fly in from outside and snap to the corners.
@@ -286,8 +308,10 @@ function buildPortal(mindar, t, i) {
         g.position.copy(g.userData.home).addScaledVector(g.userData.dir, (1 - s) * 0.25 * f.w);
       }
       // 0.3 – 1.2 s: the portal opens from the centre.
-      if (mat) mat.uniforms.progress.value = ease(Math.min(Math.max((time - 0.3) / 0.9, 0), 1));
-      if (time > 1.2) state = 'open';
+      // The iris waits for the video's first frame, so it never opens onto black.
+      if (time > 0.3 && (!v || v.readyState >= 2)) irisT += dt;
+      if (mat) mat.uniforms.progress.value = ease(Math.min(irisT / 0.9, 1));
+      if (irisT > 0.9) state = 'open';
     },
   };
 }
