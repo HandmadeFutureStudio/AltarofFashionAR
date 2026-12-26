@@ -55,8 +55,16 @@
   #cdRingWrap #cdNum.word { font-size: 40px; }
   /* TEST: floating card — the video lifts off the photo and floats, steady */
   video.card { position: fixed; z-index: 4; object-fit: contain; background: #000; border-radius: 14px; opacity: 1;
-    box-shadow: 0 10px 40px rgba(0,0,0,.6); transition: left .6s ease, top .6s ease, width .6s ease, height .6s ease, border-radius .6s ease, opacity .4s ease; }
+    box-shadow: 0 10px 40px rgba(0,0,0,.6); transition: left .6s ease, top .6s ease, width .6s ease, height .6s ease, border-radius .6s ease, opacity .4s ease, transform .6s ease, clip-path .6s ease; }
   video.card.gone { opacity: 0; }
+  /* TEST: "Lights up" ring flare */
+  #cdLabel { transition: opacity .4s; }
+  #cdRingWrap.bright .fill { stroke: #fff3d6; stroke-width: 6; transition: stroke .5s, stroke-width .5s; }
+  #cdRingWrap.bright svg { filter: drop-shadow(0 0 8px #ffc478) drop-shadow(0 0 22px #ffb35a); }
+  #cdRingWrap.flare { animation: flare 1s cubic-bezier(.5,0,.2,1) forwards; }
+  #cdRingWrap.flare #cdNum { opacity: 0; transition: opacity .3s; }
+  @keyframes flare { 0% { transform: scale(1); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #cdRingWrap.flare { animation: none; opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .beat, .hold { animation: none; } #countdown { transition: none; } }
 </style>
 <script type="importmap">

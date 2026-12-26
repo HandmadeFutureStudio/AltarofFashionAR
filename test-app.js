@@ -92,9 +92,11 @@ async function countdown(started) {
     if (failed) { cd.remove(); return; }
   }
   num.classList.add('word'); num.textContent = 'Lights up'; name.textContent = '';
-  await sleep(1500);
-  cd.classList.add('out');
-  await sleep(750);
+  const wrap = $('cdRingWrap'); $('cdLabel').style.opacity = 0;
+  wrap.classList.add('bright');            // the ring brightens like stage lights warming up…
+  await sleep(1000);
+  wrap.classList.add('flare'); cd.classList.add('out'); // …then flares outward as the camera fades in
+  await sleep(1000);
   cd.remove();
 }
 
@@ -104,7 +106,8 @@ const videos = targets.map(t => {
   const v = document.createElement('video');
   v.className = 'src';
   v.src = t.video;
-  v.loop = true;
+  v.loop = false; // TEST: play once, then the card fades away
+  v.addEventListener('ended', () => { if (floating && floating.v === v) dismiss(); });
   v.playsInline = true;
   v.setAttribute('playsinline', '');
   v.setAttribute('webkit-playsinline', '');
@@ -156,6 +159,9 @@ const ease = t => 1 - Math.pow(1 - t, 3);
 // Floating card: after the iris opens on the photo, the video lifts off the page and floats, steady,
 // until another photo replaces it. No tap needed to get back to scanning.
 let floating = null; // { i, v }
+const ZOOM = 1.3, CLIP = ((1 - 1 / ZOOM) / 2 * 100).toFixed(2) + '%'; // gentle zoom for runway reels
+function retire(v) { v.classList.add('gone'); setTimeout(() => { if (!floating || floating.v !== v) { v.pause(); v.className = 'src'; v.removeAttribute('style'); } }, 450); }
+function dismiss() { const v = floating.v; floating = null; retire(v); setHint(false); log('video ended'); }
 const setHint = another => { $('hintText').textContent = another ? 'Aim at another photo with' : 'Find a photo with'; hintEl.style.opacity = 1; };
 function screenRect(plane, camera) {
   const r = $('container').getBoundingClientRect(), xs = [], ys = [];
@@ -169,23 +175,22 @@ function screenRect(plane, camera) {
 }
 function cardTarget(v) {
   const va = v.videoWidth && v.videoHeight ? v.videoHeight / v.videoWidth : 16 / 9;
-  const maxW = innerWidth * 0.84, maxH = innerHeight * 0.68;
+  const maxW = innerWidth * 0.94, maxH = innerHeight * 0.80;
   let w = maxW, h = w * va; if (h > maxH) { h = maxH; w = h / va; }
-  return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.04, w, h };
+  return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.03, w, h };
 }
 const place = (v, b) => Object.assign(v.style, { left: b.l + 'px', top: b.t + 'px', width: b.w + 'px', height: b.h + 'px' });
 function liftOff(i, v, from) {
   if (floating && floating.i === i) return;
-  if (floating) {
-    const old = floating.v;
-    old.classList.add('gone');
-    setTimeout(() => { if (!floating || floating.v !== old) { old.pause(); old.className = 'src'; old.removeAttribute('style'); } }, 450);
-  }
+  if (floating) retire(floating.v);
   floating = { i, v };
+  const zoom = targets[i].fit === 'contain'; // runway reels
   v.className = 'card'; v.style.transition = 'none'; place(v, from); v.style.borderRadius = '2px';
+  if (zoom) { v.style.transform = 'scale(1)'; v.style.clipPath = 'inset(0% round 2px)'; }
   void v.offsetWidth;
   v.style.transition = ''; v.style.borderRadius = '';
   place(v, cardTarget(v));
+  if (zoom) { v.style.transform = `scale(${ZOOM})`; v.style.clipPath = `inset(${CLIP} round 11px)`; }
   v.play().catch(() => {});
   setHint(true);
   log('floating ' + targets[i].name);
@@ -324,7 +329,7 @@ function buildPortal(mindar, t, i) {
     state = 'opening'; time = 0; irisT = 0;
     hintEl.style.opacity = 0;
     log(`found ${t.name}`);
-    if (v) { v.play().catch(() => {}); }
+    if (v) { v.currentTime = 0; v.play().catch(() => {}); }
     if (sounds[i]) sounds[i].play().catch(() => {});
   };
   anchor.onTargetLost = () => {
