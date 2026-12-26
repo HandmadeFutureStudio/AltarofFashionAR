@@ -39,7 +39,7 @@ let mindProgress = 0; // 0 → 1
 const mindBlobUrl = (async () => {
   const r = await fetch(mindUrl);
   if (!r.ok) throw new Error('triggers file ' + r.status);
-  const total = +r.headers.get('content-length') || 0;
+  const total = +r.headers.get('content-length') || cfg.mindBytes || 0; // GitHub may hide the size, so config.json carries it
   if (!r.body || !total) { const b = await r.blob(); mindProgress = 1; return URL.createObjectURL(b); }
   const reader = r.body.getReader(), chunks = [];
   let got = 0;
