@@ -29,7 +29,7 @@ if (debug) {
 }
 const showMsg = t => { msgEl.textContent = t; msgEl.style.display = 'flex'; };
 
-const cfg = await (await fetch('config.json')).json();
+const cfg = await (await fetch('config.json?v=' + Date.now(), { cache: 'no-store' })).json();
 log('config loaded: ' + cfg.targets.length + ' targets');
 const targets = cfg.targets;
 
@@ -197,6 +197,22 @@ function swirl(v, o, S, zoom) {
   ], { duration: 1600, easing: 'cubic-bezier(.3,.6,.25,1)' }).finished.then(() => { v.style.transition = ''; }).catch(() => {});
   trail(o, cx, cy);
 }
+// Look photos: the video opens as an iris right where the printed photo is on screen (one snapshot, no tracking),
+// holds there a moment, then glides up into the big card.
+function irisOpen(v, rect, S) {
+  const b = cardTarget(v);
+  v.style.transition = 'none'; place(v, rect);
+  v.style.borderRadius = '2px'; v.style.transform = 'scale(1)'; v.style.opacity = 1;
+  v.style.clipPath = 'circle(0% at 50% 50%)';
+  void v.offsetWidth;
+  v.style.transition = 'clip-path .6s ease-out';
+  v.style.clipPath = 'circle(75% at 50% 50%)';
+  setTimeout(() => {
+    if (!floating || floating.v !== v) return;
+    v.style.transition = 'none'; v.style.clipPath = ''; void v.offsetWidth;
+    v.style.transition = ''; place(v, b); v.style.borderRadius = ''; v.style.transform = `scale(${S})`;
+  }, 800);
+}
 function trail(o, cx, cy) {
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
@@ -220,7 +236,7 @@ function trail(o, cx, cy) {
   requestAnimationFrame(step);
 }
 const place = (v, b) => Object.assign(v.style, { left: b.l + 'px', top: b.t + 'px', width: b.w + 'px', height: b.h + 'px' });
-function liftOff(i, v, origin) {
+function liftOff(i, v, origin, rect) {
   if (floating && floating.i === i) return;
   if (floating) retire(floating.v);
   floating = { i, v };
@@ -236,6 +252,7 @@ function liftOff(i, v, origin) {
     if (!floating || floating.v !== v) return;
     place(v, cardTarget(v)); // video size is known now
     if (origin && !REDUCE) { swirl(v, origin, S, zoom); return; }
+    if (rect && !REDUCE) { irisOpen(v, rect, S); return; }
     void v.offsetWidth;
     v.style.transition = ''; v.style.opacity = ''; v.style.transform = `scale(${S})`;
   };
@@ -375,16 +392,27 @@ function buildPortal(mindar, t, i) {
   anchor.onTargetFound = () => {
     log(`found ${t.name}`);
     if (!v) return;
-    let origin = null;
-    if (t.head) { // where the designer's head is on screen right now
-      anchor.group.updateWorldMatrix(true, false);
-      const q = new THREE.Vector3(f.cx + (t.head[0] - 0.5) * f.w, f.cy + (0.5 - t.head[1]) * f.h, 0)
-        .applyMatrix4(anchor.group.matrixWorld).project(mindar.camera);
-      const r = $('container').getBoundingClientRect();
-      const x = r.left + (q.x + 1) / 2 * r.width, y = r.top + (1 - q.y) / 2 * r.height;
-      origin = isFinite(x) && isFinite(y) ? { x: Math.min(innerWidth, Math.max(0, x)), y: Math.min(innerHeight, Math.max(0, y)) } : { x: innerWidth / 2, y: innerHeight / 3 };
+    // One snapshot of where the printed photo is on screen right now.
+    anchor.group.updateWorldMatrix(true, false);
+    const box = $('container').getBoundingClientRect();
+    const toScreen = (x, y) => {
+      const q = new THREE.Vector3(x, y, 0).applyMatrix4(anchor.group.matrixWorld).project(mindar.camera);
+      return [box.left + (q.x + 1) / 2 * box.width, box.top + (1 - q.y) / 2 * box.height];
+    };
+    const clampX = x => Math.min(innerWidth, Math.max(0, x)), clampY = y => Math.min(innerHeight, Math.max(0, y));
+    let origin = null, rect = null;
+    if (t.head) { // bio pics: swirl out of the designer's head
+      const [x, y] = toScreen(f.cx + (t.head[0] - 0.5) * f.w, f.cy + (0.5 - t.head[1]) * f.h);
+      origin = isFinite(x) && isFinite(y) ? { x: clampX(x), y: clampY(y) } : { x: innerWidth / 2, y: innerHeight / 3 };
+    } else { // look photos: open where the photo is
+      const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => toScreen(f.cx + sx * f.w / 2, f.cy + sy * f.h / 2));
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      if (xs.concat(ys).every(isFinite)) {
+        const l = clampX(Math.min(...xs)), tp = clampY(Math.min(...ys)), w = clampX(Math.max(...xs)) - l, h = clampY(Math.max(...ys)) - tp;
+        if (w > 30 && h > 30) rect = { l, t: tp, w, h };
+      }
     }
-    liftOff(i, v, origin);
+    liftOff(i, v, origin, rect);
   };
   anchor.onTargetLost = () => { if (!floating) setHint(false); };
 
