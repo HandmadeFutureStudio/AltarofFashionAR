@@ -12,9 +12,10 @@
       "page": "back",
       "look": "back",
       "photoAspect": 1.2844,
-      "video": "d0-cover-portal-back-v01-mute.mp4",
+      "video": null,
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "videoCut": "d0-cover-portal-back-v01-mute.mp4"
     },
     {
       "name": "d1-calixta-trigger-bio",
@@ -82,9 +83,10 @@
       "page": 12,
       "look": "p12",
       "photoAspect": 1.3094,
-      "video": "d2-annmarie-portal-p12-v01-mute.mp4",
+      "video": null,
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "videoCut": "d2-annmarie-portal-p12-v01-mute.mp4"
     },
     {
       "name": "d2-annmarie-trigger-p13",
@@ -104,7 +106,8 @@
       "photoAspect": 1.4134,
       "video": null,
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "videoCut": null
     },
     {
       "name": "d3-zoe-trigger-bio",
@@ -222,9 +225,10 @@
       "page": 30,
       "look": "p30-topright",
       "photoAspect": 1.5513,
-      "video": "d5-dav1-portal-p30-topright-v01-mute.mp4",
+      "video": null,
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "videoCut": "d5-dav1-portal-p30-topright-v01-mute.mp4"
     },
     {
       "name": "d5-dav1-trigger-p31",
@@ -252,9 +256,10 @@
       "page": 32,
       "look": "p32-topright",
       "photoAspect": 1.4484,
-      "video": "d5-dav1-portal-p32-topright-v01-mute.mp4",
+      "video": null,
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "videoCut": "d5-dav1-portal-p32-topright-v01-mute.mp4"
     },
     {
       "name": "d6-justin-trigger-bio",
