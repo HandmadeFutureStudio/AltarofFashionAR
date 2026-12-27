@@ -178,8 +178,46 @@ function cardTarget(v) {
   const w = innerWidth * 0.94, h = innerHeight * 0.84;
   return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.03, w, h };
 }
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Bio pics: the runway reel swirls out of the designer's head, with a warm trail of light, into the big card.
+function swirl(v, o, S, zoom) {
+  const b = cardTarget(v), cx = b.l + b.w / 2, cy = b.t + b.h / 2;
+  const dx = o.x - cx, dy = o.y - cy, px = -dy * 0.3, py = dx * 0.3; // sideways bend makes it curve
+  const X = zoom ? CLIP : '0%', R = zoom ? 11 : 14;
+  v.style.transition = 'none'; v.style.opacity = 1; v.style.borderRadius = '0';
+  v.style.transform = `scale(${S})`; v.style.clipPath = `inset(${X} round ${R}px)`;
+  v.animate([
+    { transform: `translate(${dx}px,${dy}px) rotate(-540deg) scale(0.02)`, opacity: 0, clipPath: `inset(${X} round 50%)` },
+    { transform: `translate(${dx * 0.8 + px * 0.4}px,${dy * 0.8 + py * 0.4}px) rotate(-400deg) scale(${S * 0.08})`, opacity: 1, clipPath: `inset(${X} round 50%)`, offset: 0.15 },
+    { transform: `translate(${dx * 0.35 + px}px,${dy * 0.35 + py}px) rotate(-150deg) scale(${S * 0.45})`, opacity: 1, clipPath: `inset(${X} round 35%)`, offset: 0.55 },
+    { transform: `translate(0px,0px) rotate(0deg) scale(${S})`, opacity: 1, clipPath: `inset(${X} round ${R}px)` },
+  ], { duration: 1600, easing: 'cubic-bezier(.3,.6,.25,1)' }).finished.then(() => { v.style.transition = ''; }).catch(() => {});
+  trail(o, cx, cy);
+}
+function trail(o, cx, cy) {
+  const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  Object.assign(cv.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 4, pointerEvents: 'none' });
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const P = Array.from({ length: 80 }, () => ({ a: Math.random() * 6.283, s: 0.4 + Math.random(), z: 1 + Math.random() * 2.5, d: Math.random() * 0.35 }));
+  const R = Math.hypot(innerWidth, innerHeight) * 0.55, t0 = performance.now(), T = 1800;
+  const step = now => {
+    const u = (now - t0) / T; g.clearRect(0, 0, innerWidth, innerHeight);
+    if (u >= 1) { cv.remove(); return; }
+    for (const p of P) {
+      const k = Math.max(0, Math.min(1, (u - p.d) / (1 - p.d))); if (!k) continue;
+      const r = R * p.s * k * k, ang = p.a - k * 9.4; // about one and a half turns outward
+      const x = o.x + (cx - o.x) * k * 0.5 + Math.cos(ang) * r, y = o.y + (cy - o.y) * k * 0.5 + Math.sin(ang) * r;
+      g.globalAlpha = (1 - k) * 0.9; g.fillStyle = k < 0.5 ? '#fff3d6' : '#ffc478';
+      g.beginPath(); g.arc(x, y, p.z * (1 - k * 0.5), 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 const place = (v, b) => Object.assign(v.style, { left: b.l + 'px', top: b.t + 'px', width: b.w + 'px', height: b.h + 'px' });
-function liftOff(i, v) {
+function liftOff(i, v, origin) {
   if (floating && floating.i === i) return;
   if (floating) retire(floating.v);
   floating = { i, v };
@@ -192,6 +230,7 @@ function liftOff(i, v) {
   v.currentTime = 0; v.play().catch(() => {});
   const reveal = () => {
     if (!floating || floating.v !== v) return;
+    if (origin && !REDUCE) { swirl(v, origin, S, zoom); return; }
     void v.offsetWidth;
     v.style.transition = ''; v.style.opacity = ''; v.style.transform = `scale(${S})`;
   };
@@ -330,7 +369,17 @@ function buildPortal(mindar, t, i) {
   const lift = () => { liftOff(i, v, screenRect(plane, mindar.camera)); state = 'closed'; reset3D(); };
   anchor.onTargetFound = () => {
     log(`found ${t.name}`);
-    if (v) liftOff(i, v);
+    if (!v) return;
+    let origin = null;
+    if (t.head) { // where the designer's head is on screen right now
+      anchor.group.updateWorldMatrix(true, false);
+      const q = new THREE.Vector3(f.cx + (t.head[0] - 0.5) * f.w, f.cy + (0.5 - t.head[1]) * f.h, 0)
+        .applyMatrix4(anchor.group.matrixWorld).project(mindar.camera);
+      const r = $('container').getBoundingClientRect();
+      const x = r.left + (q.x + 1) / 2 * r.width, y = r.top + (1 - q.y) / 2 * r.height;
+      origin = isFinite(x) && isFinite(y) ? { x: Math.min(innerWidth, Math.max(0, x)), y: Math.min(innerHeight, Math.max(0, y)) } : { x: innerWidth / 2, y: innerHeight / 3 };
+    }
+    liftOff(i, v, origin);
   };
   anchor.onTargetLost = () => { if (!floating) setHint(false); };
 
