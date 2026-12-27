@@ -162,7 +162,7 @@ let floating = null; // { i, v }
 const ZOOM = 1.3, CLIP = ((1 - 1 / ZOOM) / 2 * 100).toFixed(2) + '%'; // gentle zoom for runway reels
 function retire(v) { v.classList.add('gone'); setTimeout(() => { if (!floating || floating.v !== v) { v.pause(); v.className = 'src'; v.removeAttribute('style'); } }, 450); }
 function dismiss() { const v = floating.v; floating = null; retire(v); setHint(false); log('video ended'); }
-const setHint = another => { $('hintText').textContent = another ? 'Aim at another photo with' : 'Find a photo with'; hintEl.style.opacity = 1; };
+const setHint = another => { $('hintText').textContent = another ? 'Aim at a photo with' : 'Find a photo with'; hintEl.style.opacity = 1; };
 function screenRect(plane, camera) {
   const r = $('container').getBoundingClientRect(), xs = [], ys = [];
   plane.updateWorldMatrix(true, false);
@@ -174,9 +174,8 @@ function screenRect(plane, camera) {
   return { l, t, w: Math.max(...xs) - l, h: Math.max(...ys) - t };
 }
 function cardTarget(v) {
-  const va = v.videoWidth && v.videoHeight ? v.videoHeight / v.videoWidth : 16 / 9;
-  const maxW = innerWidth * 0.94, maxH = innerHeight * 0.80;
-  let w = maxW, h = w * va; if (h > maxH) { h = maxH; w = h / va; }
+  // Nearly the whole screen: a thin margin of the magazine stays visible around the card.
+  const w = innerWidth * 0.94, h = innerHeight * 0.84;
   return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.03, w, h };
 }
 const place = (v, b) => Object.assign(v.style, { left: b.l + 'px', top: b.t + 'px', width: b.w + 'px', height: b.h + 'px' });

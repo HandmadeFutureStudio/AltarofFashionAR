@@ -54,7 +54,7 @@
   #cdRingWrap #cdNum { position: absolute; inset: 0; justify-content: center; font-size: 96px; min-height: 0; }
   #cdRingWrap #cdNum.word { font-size: 40px; }
   /* TEST: floating card — the video lifts off the photo and floats, steady */
-  video.card { position: fixed; z-index: 4; object-fit: contain; background: #000; border-radius: 14px; opacity: 1;
+  video.card { position: fixed; z-index: 4; object-fit: cover; background: #000; border-radius: 14px; opacity: 1;
     box-shadow: 0 10px 40px rgba(0,0,0,.6); transition: left .6s ease, top .6s ease, width .6s ease, height .6s ease, border-radius .6s ease, opacity .4s ease, transform .6s ease, clip-path .6s ease; }
   video.card.gone { opacity: 0; }
   /* TEST: "Lights up" ring flare */
