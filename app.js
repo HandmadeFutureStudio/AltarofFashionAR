@@ -175,7 +175,10 @@ function screenRect(plane, camera) {
 }
 function cardTarget(v) {
   // Nearly the whole screen: a thin margin of the magazine stays visible around the card.
-  const w = innerWidth * 0.94, h = innerHeight * 0.84;
+  let w = innerWidth * 0.94, h = innerHeight * 0.84;
+  if (v.dataset.whole && v.videoWidth) { // show the whole frame: card takes the video's own shape
+    const va = v.videoHeight / v.videoWidth; if (w * va <= h) h = w * va; else w = h / va;
+  }
   return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.03, w, h };
 }
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -221,8 +224,9 @@ function liftOff(i, v, origin) {
   if (floating && floating.i === i) return;
   if (floating) retire(floating.v);
   floating = { i, v };
-  const zoom = targets[i].fit === 'contain'; // runway reels get the gentle zoom
+  const zoom = targets[i].fit === 'contain' && targets[i].zoom !== false; // runway reels get the gentle zoom (not Calixta's: shot close)
   const S = zoom ? ZOOM : 1;
+  v.dataset.whole = targets[i].zoom === false ? '1' : '';
   v.className = 'card'; v.style.transition = 'none';
   place(v, cardTarget(v));
   v.style.opacity = 0; v.style.transform = `scale(${S * 0.9})`;
@@ -230,6 +234,7 @@ function liftOff(i, v, origin) {
   v.currentTime = 0; v.play().catch(() => {});
   const reveal = () => {
     if (!floating || floating.v !== v) return;
+    place(v, cardTarget(v)); // video size is known now
     if (origin && !REDUCE) { swirl(v, origin, S, zoom); return; }
     void v.offsetWidth;
     v.style.transition = ''; v.style.opacity = ''; v.style.transform = `scale(${S})`;
