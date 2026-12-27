@@ -1,4 +1,4 @@
-// Altar of Fashion AR — test page
+// Altar of Fashion AR — ring countdown + floating card (video opens straight off the photo, plays once)
 // Modes: ?mode=photo (default, the photo is the trigger) or ?mode=page (the whole page is the trigger)
 // Add &debug to see which trigger is found.
 import * as THREE from 'three';
@@ -72,7 +72,7 @@ function cameraLive() {
 async function countdown(started) {
   let isStarted = false, failed = false;
   started.then(() => { isStarted = true; }, () => { failed = true; });
-  const cd = $('countdown'), num = $('cdNum'), name = $('cdName'), lights = [...$('cdLights').children];
+  const cd = $('countdown'), num = $('cdNum'), name = $('cdName'), ring = $('cdRing'), RING = 2 * Math.PI * 88;
   cd.classList.add('show');
   // Hold on "Loading 8 designers" until the camera is actually live, so no pop-up covers the first name.
   num.textContent = ''; name.textContent = '';
@@ -83,7 +83,7 @@ async function countdown(started) {
     const i = 8 - n;
     num.textContent = n; name.textContent = DESIGNERS[i];
     for (const el of [num, name]) { el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat'); }
-    lights[i].classList.add('on');
+    ring.style.strokeDashoffset = RING * (1 - (i + 1) / 8);
     await sleep(n === 8 ? 2200 : 1100); // the first name lingers so no designer is missed
     const need = n === 1 ? 1 : (i + 1) / 8;
     if (progress() < need) num.classList.add('hold');
@@ -92,9 +92,11 @@ async function countdown(started) {
     if (failed) { cd.remove(); return; }
   }
   num.classList.add('word'); num.textContent = 'Lights up'; name.textContent = '';
-  await sleep(1500);
-  cd.classList.add('out');
-  await sleep(750);
+  const wrap = $('cdRingWrap'); $('cdLabel').style.opacity = 0;
+  wrap.classList.add('bright');            // the ring brightens like stage lights warming up…
+  await sleep(1000);
+  wrap.classList.add('flare'); cd.classList.add('out'); // …then flares outward as the camera fades in
+  await sleep(1000);
   cd.remove();
 }
 
@@ -104,7 +106,8 @@ const videos = targets.map(t => {
   const v = document.createElement('video');
   v.className = 'src';
   v.src = t.video;
-  v.loop = true;
+  v.loop = false; // TEST: play once, then the card fades away
+  v.addEventListener('ended', () => { if (floating && floating.v === v) dismiss(); });
   v.playsInline = true;
   v.setAttribute('playsinline', '');
   v.setAttribute('webkit-playsinline', '');
@@ -152,6 +155,50 @@ $('beginBtn').addEventListener('click', async () => {
 }, { once: true });
 
 const ease = t => 1 - Math.pow(1 - t, 3);
+
+// Floating card: after the iris opens on the photo, the video lifts off the page and floats, steady,
+// until another photo replaces it. No tap needed to get back to scanning.
+let floating = null; // { i, v }
+const ZOOM = 1.3, CLIP = ((1 - 1 / ZOOM) / 2 * 100).toFixed(2) + '%'; // gentle zoom for runway reels
+function retire(v) { v.classList.add('gone'); setTimeout(() => { if (!floating || floating.v !== v) { v.pause(); v.className = 'src'; v.removeAttribute('style'); } }, 450); }
+function dismiss() { const v = floating.v; floating = null; retire(v); setHint(false); log('video ended'); }
+const setHint = another => { $('hintText').textContent = another ? 'Aim at a photo with' : 'Find a photo with'; hintEl.style.opacity = 1; };
+function screenRect(plane, camera) {
+  const r = $('container').getBoundingClientRect(), xs = [], ys = [];
+  plane.updateWorldMatrix(true, false);
+  for (const [x, y] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) {
+    const p = new THREE.Vector3(x, y, 0).applyMatrix4(plane.matrixWorld).project(camera);
+    xs.push(r.left + (p.x + 1) / 2 * r.width); ys.push(r.top + (1 - p.y) / 2 * r.height);
+  }
+  const l = Math.min(...xs), t = Math.min(...ys);
+  return { l, t, w: Math.max(...xs) - l, h: Math.max(...ys) - t };
+}
+function cardTarget(v) {
+  // Nearly the whole screen: a thin margin of the magazine stays visible around the card.
+  const w = innerWidth * 0.94, h = innerHeight * 0.84;
+  return { l: (innerWidth - w) / 2, t: (innerHeight - h) / 2 - innerHeight * 0.03, w, h };
+}
+const place = (v, b) => Object.assign(v.style, { left: b.l + 'px', top: b.t + 'px', width: b.w + 'px', height: b.h + 'px' });
+function liftOff(i, v) {
+  if (floating && floating.i === i) return;
+  if (floating) retire(floating.v);
+  floating = { i, v };
+  const zoom = targets[i].fit === 'contain'; // runway reels get the gentle zoom
+  const S = zoom ? ZOOM : 1;
+  v.className = 'card'; v.style.transition = 'none';
+  place(v, cardTarget(v));
+  v.style.opacity = 0; v.style.transform = `scale(${S * 0.9})`;
+  if (zoom) v.style.clipPath = `inset(${CLIP} round 11px)`;
+  v.currentTime = 0; v.play().catch(() => {});
+  const reveal = () => {
+    if (!floating || floating.v !== v) return;
+    void v.offsetWidth;
+    v.style.transition = ''; v.style.opacity = ''; v.style.transform = `scale(${S})`;
+  };
+  if (v.readyState >= 2) reveal(); else v.addEventListener('loadeddata', reveal, { once: true });
+  setHint(true);
+  log('card ' + targets[i].name);
+}
 
 async function start() {
   const mindar = new MindARThree({
@@ -278,23 +325,14 @@ function buildPortal(mindar, t, i) {
     root.add(plane);
   }
 
-  let state = 'closed', time = 0, irisT = 0;
+  let state = 'closed', time = 0, irisT = 0, openT = 0;
+  const reset3D = () => { time = 0; irisT = 0; openT = 0; if (mat) mat.uniforms.progress.value = 0; bracketMat.opacity = 0; };
+  const lift = () => { liftOff(i, v, screenRect(plane, mindar.camera)); state = 'closed'; reset3D(); };
   anchor.onTargetFound = () => {
-    state = 'opening'; time = 0; irisT = 0;
-    hintEl.style.opacity = 0;
     log(`found ${t.name}`);
-    if (v) { v.play().catch(() => {}); }
-    if (sounds[i]) sounds[i].play().catch(() => {});
+    if (v) liftOff(i, v);
   };
-  anchor.onTargetLost = () => {
-    state = 'closed'; time = 0; irisT = 0;
-    if (mat) mat.uniforms.progress.value = 0;
-    bracketMat.opacity = 0;
-    if (v) v.pause();
-    if (sounds[i]) sounds[i].pause();
-    hintEl.style.opacity = 1;
-    log('looking');
-  };
+  anchor.onTargetLost = () => { if (!floating) setHint(false); };
 
   return {
     update(dt) {
@@ -311,7 +349,8 @@ function buildPortal(mindar, t, i) {
       // The iris waits for the video's first frame, so it never opens onto black.
       if (time > 0.3 && (!v || v.readyState >= 2)) irisT += dt;
       if (mat) mat.uniforms.progress.value = ease(Math.min(irisT / 0.9, 1));
-      if (irisT > 0.9) state = 'open';
+      if (irisT > 0.9 && state === 'opening') { state = 'open'; openT = 0; }
+      if (state === 'open') { openT += dt; if (openT > 0.5 && v) lift(); } // a moment on the page, then it floats
     },
   };
 }
