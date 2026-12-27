@@ -1,7 +1,7 @@
 {
   "project": "Altar of Fashion AR",
-  "mindBytes": 23337173,
-  "mindPhoto": "altar-of-fashion-triggers-photo.mind",
+  "mindBytes": 18312705,
+  "mindPhoto": "targets.mind",
   "mindPage": null,
   "pageAspect": 1.2941,
   "note": "targets are in .mind order (compiler order); video null = recognized, no portal yet",
@@ -17,14 +17,14 @@
       "sound": null
     },
     {
-      "name": "d1-calixta-trigger-p05",
+      "name": "d1-calixta-trigger-bio",
       "designer": "d1-calixta",
-      "page": 5,
-      "look": "runway-reveal",
-      "photoAspect": 1.2959,
+      "page": "bio",
+      "photoAspect": 0.7125,
       "video": "d1-calixta-portal-p05-v01-mute.mp4",
       "videoHasSound": false,
-      "sound": null
+      "sound": null,
+      "fit": "contain"
     },
     {
       "name": "d1-calixta-trigger-p06",
@@ -67,11 +67,10 @@
       "sound": null
     },
     {
-      "name": "d2-annmarie-trigger-p11",
+      "name": "d2-annmarie-trigger-bio",
       "designer": "d2-annmarie",
-      "page": 11,
-      "look": "runway-reveal",
-      "photoAspect": 1.2917,
+      "page": "bio",
+      "photoAspect": 0.7152,
       "video": "d2-annmarie-portal-p11-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -108,11 +107,10 @@
       "sound": null
     },
     {
-      "name": "d3-zoe-trigger-p17",
+      "name": "d3-zoe-trigger-bio",
       "designer": "d3-zoe",
-      "page": 17,
-      "look": "runway-reveal",
-      "photoAspect": 1.2881,
+      "page": "bio",
+      "photoAspect": 1.4416,
       "video": "d3-zoe-portal-p17-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -199,11 +197,10 @@
       "sound": null
     },
     {
-      "name": "d5-dav1-trigger-p29",
+      "name": "d5-dav1-trigger-bio",
       "designer": "d5-dav1",
-      "page": 29,
-      "look": "runway-reveal",
-      "photoAspect": 1.2518,
+      "page": "bio",
+      "photoAspect": 1.638,
       "video": "d5-dav1-portal-p29-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -260,11 +257,10 @@
       "sound": null
     },
     {
-      "name": "d6-justin-trigger-p35",
+      "name": "d6-justin-trigger-bio",
       "designer": "d6-justin",
-      "page": 35,
-      "look": "runway-reveal",
-      "photoAspect": 1.2894,
+      "page": "bio",
+      "photoAspect": 1.7668,
       "video": "d6-justin-portal-p35-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -301,11 +297,10 @@
       "sound": null
     },
     {
-      "name": "d7-terris-trigger-p41",
+      "name": "d7-terris-trigger-bio",
       "designer": "d7-terris",
-      "page": 41,
-      "look": "runway-reveal",
-      "photoAspect": 1.302,
+      "page": "bio",
+      "photoAspect": 1.6575,
       "video": "d7-terris-portal-p41-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -342,11 +337,10 @@
       "sound": null
     },
     {
-      "name": "d8-paris-trigger-p47",
+      "name": "d8-paris-trigger-bio",
       "designer": "d8-paris",
-      "page": 47,
-      "look": "runway-reveal",
-      "photoAspect": 1.2881,
+      "page": "bio",
+      "photoAspect": 1.4799,
       "video": "d8-paris-portal-p47-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
@@ -383,15 +377,24 @@
       "sound": null
     },
     {
-      "name": "d4-juliane-trigger-p23",
+      "name": "d4-juliane-trigger-bio",
       "designer": "d4-juliane",
-      "page": 23,
-      "look": "runway-reveal",
-      "photoAspect": 1.2707,
+      "page": "bio",
+      "photoAspect": 1.3333,
       "video": "d4-juliane-portal-p23-v02-mute.mp4",
       "videoHasSound": false,
       "sound": null,
       "fit": "contain"
+    },
+    {
+      "name": "d0-cover-trigger-front",
+      "designer": "cover",
+      "page": "front",
+      "look": null,
+      "photoAspect": 1.2963,
+      "video": null,
+      "videoHasSound": false,
+      "sound": null
     }
   ]
 }
