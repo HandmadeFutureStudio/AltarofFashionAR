@@ -64,6 +64,27 @@
   #cdRingWrap.flare { animation: flare 1s cubic-bezier(.5,0,.2,1) forwards; }
   #cdRingWrap.flare #cdNum { opacity: 0; transition: opacity .3s; }
   @keyframes flare { 0% { transform: scale(1); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
+  /* Invite: shows once per visit, after the 3rd video */
+  #credit a { color: inherit; }
+  #invite { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 6; text-align: center;
+    background: rgba(11,11,11,.88); border: 1px solid rgba(255,226,176,.35); border-radius: 20px; padding: 18px 16px 16px;
+    transform: translateY(160%); opacity: 0; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s; pointer-events: none; }
+  #invite.show { transform: none; opacity: 1; pointer-events: auto; }
+  #invite .t1 { font-size: 24px; font-style: italic; }
+  #invite .t2 { font-size: 16px; opacity: .8; margin: 2px 0 12px; }
+  #invite .btns { display: flex; gap: 10px; justify-content: center; }
+  #invite a { font-size: 18px; color: #fff; text-decoration: none; padding: 9px 18px; border-radius: 999px; border: 1px solid #ffe2b0; }
+  #invite a.hireLink { background: #ffe2b0; color: #111; }
+  #inviteX { position: absolute; top: 6px; right: 10px; background: none; border: none; color: #fff; font-size: 24px; opacity: .7; }
+  /* Sound + captions */
+  #cdSound { font-size: 18px; margin-top: 18px; opacity: .85; }
+  #caption { position: fixed; left: 8%; right: 8%; bottom: calc(15vh + env(safe-area-inset-bottom)); z-index: 5; text-align: center;
+    font-size: 21px; line-height: 1.25; white-space: pre-line; pointer-events: none; }
+  #caption:not(:empty) { background: rgba(0,0,0,.55); padding: 6px 12px; border-radius: 10px; }
+  #soundPill, #soundBtn { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); z-index: 6; transform: translate(-50%, -8px);
+    font-family: inherit; font-size: 17px; color: #fff; background: rgba(0,0,0,.6); border: 1px solid #ffe2b0; border-radius: 999px;
+    padding: 6px 16px; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
+  #soundPill.show, #soundBtn.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
   @media (prefers-reduced-motion: reduce) { #cdRingWrap.flare { animation: none; opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .beat, .hold { animation: none; } #countdown { transition: none; } }
 </style>
@@ -82,16 +103,26 @@
     <h1>Welcome to Altar of Fashion AR</h1>
     <p>Point phone camera at any photo with a crescent moon sticker <img class="moon" src="portal-hint-moon.png" alt="crescent moon with sparkles"></p>
     <button id="beginBtn">Begin</button>
-    <div id="credit">AR experience by Handmade Future Studio</div>
+    <div id="credit">AR by Handmade Future Studio · Make your print move → <a class="hireLink" target="_blank">hire us</a> or <a class="diyLink" target="_blank">DIY free</a></div>
   </div>
   <div id="countdown" aria-live="polite">
     <div id="cdLabel">Loading 8 designers</div>
     <div id="cdRingWrap"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><circle id="cdRing" class="fill" cx="100" cy="100" r="88"/></svg><div id="cdNum"></div></div>
     <div id="cdName"></div>
+    <div id="cdSound">🔊 Turn your sound on</div>
   </div>
   <div id="hint" style="opacity:0"><span class="pill"><span id="hintText">Find a photo with</span> <img class="moon big" src="portal-hint-moon.png" alt="crescent moon with sparkles"></span></div>
+  <div id="invite" role="dialog" aria-label="Handmade Future Studio">
+    <button id="inviteX" aria-label="Close">×</button>
+    <div class="t1">Loving this book come alive?</div>
+    <div class="t2">AR by Handmade Future Studio</div>
+    <div class="btns"><a class="hireLink" target="_blank">Hire us</a><a class="diyLink" target="_blank">Make your own, free</a></div>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="soundPill">🔊 Sound on</div>
+  <button id="soundBtn">🔊 Tap for sound</button>
   <div id="msg"></div>
   <div id="debug"></div>
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
